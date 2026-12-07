@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from DESIGN.md.
+ * Colors: Section 2.1. Type scale: Section 3.3. Shape: 4.3. Elevation: 4.4.
+ * Spacing: Tailwind's 4px base gives p-1=4, p-2=8, p-3=12, p-4=16, p-6=24,
+ * p-8=32, p-12=48, which is exactly the DESIGN.md scale. Use only those steps.
+ * No dark theme in MVP (DA-1).
+ */
+@theme {
+  /* Reset the default palette so only DESIGN.md colors exist */
+  --color-*: initial;
+  --color-ink: #0f1b3d;
+  /* Primary brand: gradient from primary-start to primary-end (owner decision,
+     overrides DESIGN.md 1.3 "no gradients" for filled primary elements). */
+  --color-primary-start: #00206c;
+  --color-primary-end: #2f5fd1;
+  --color-ink-blue: #2f5fd1;
+  --color-ink-blue-pressed: #00206c;
+  --color-ink-muted: #5a6478;
+  --color-canvas: #f9f8f6; /* Page background (owner choice) */
+  --color-paper: #ffffff; /* Surfaces: inputs, sheets, bars */
+  --color-paper-shade: #f3f5f8;
+  --color-rule: #d5dae3;
+  --color-field-border: #7c869b;
+  --color-token-yellow: #ffd84d;
+  --color-red: #c62828;
+  --color-red-wash: #fdecec;
+  --color-green: #1b7f4b;
+  --color-green-wash: #e7f4ec;
+  --color-amber: #9a4f00;
+  --color-amber-wash: #fff3dc;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  /* Text that sits on token-yellow: always dark, in both themes */
+  --color-on-token: #0f1b3d;
+  /* Text on a solid red fill (danger confirm) */
+  --color-on-strong: #ffffff;
+  /* Backdrop behind sheets and dialogs */
+  --color-scrim: #000000;
+
+  /* Type scale (rem, so it follows system text size) */
+  --text-ticket-time: 2.75rem;
+  --text-ticket-time--font-weight: 800;
+  --text-display: 2rem;
+  --text-display--font-weight: 800;
+  --text-title: 1.5rem;
+  --text-title--font-weight: 600;
+  --text-title-small: 1.25rem;
+  --text-title-small--font-weight: 600;
+  --text-body: 1.0625rem;
+  --text-body-small: 0.9375rem;
+  --text-caption: 0.8125rem;
+
+  /* Shape */
+  --radius-control: 8px;
+  --radius-ticket: 12px;
+  --radius-sheet: 16px;
+
+  /* Elevation: one raised shadow only */
+  --shadow-raised: 0 -2px 16px rgb(15 27 61 / 0.12);
+
+  /* Content widths */
+  --container-patient: 480px;
+  --container-doctor: 640px;
+
+  --font-sans: var(--font-mukta), system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), system-ui, sans-serif;
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-sheet-up: sheet-up 200ms ease-out;
+  --animate-chip-in: chip-in 400ms ease-out both;
+  --animate-sheet-in-start: sheet-in-start 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * Dark theme, pure CSS (no script). Each token is light-dark(LIGHT, DARK);
+ * the browser picks by color-scheme: light by default, or the
+ * user's saved choice via html[data-theme] (set by ThemeInit after load).
+ * The primary gradient and token-yellow stay the same in both themes.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer theme {
+  :root {
+    color-scheme: light;
+    --color-ink: light-dark(#0f1b3d, #e6eaf2);
+    --color-ink-blue: light-dark(#2f5fd1, #7fa2ff);
+    --color-ink-muted: light-dark(#5a6478, #a3acbe);
+    --color-canvas: light-dark(#f9f8f6, #070d18);
+    --color-paper: light-dark(#ffffff, #0f1828);
+    --color-paper-shade: light-dark(#f3f5f8, #161f33);
+    --color-rule: light-dark(#d5dae3, #2a3550);
+    --color-field-border: light-dark(#7c869b, #6b7690);
+    --color-red: light-dark(#c62828, #ff6b70);
+    --color-red-wash: light-dark(#fdecec, #3a1619);
+    --color-green: light-dark(#1b7f4b, #4cc38a);
+    --color-green-wash: light-dark(#e7f4ec, #0f2a1d);
+    --color-amber: light-dark(#9a4f00, #f0a64a);
+    --color-amber-wash: light-dark(#fff3dc, #33240d);
+    --color-on-strong: light-dark(#ffffff, #0f1b3d);
+    --shadow-raised: 0 -2px 16px light-dark(rgb(15 27 61 / 0.12), rgb(0 0 0 / 0.5));
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}
+
+@keyframes chip-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-chip-in { animation: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet-in-start {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+[dir="rtl"] .animate-sheet-in-start { animation-name: none; }
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+  }
+  html[lang="hi"] { line-height: 1.6; }
+  html[lang="ur"] { font-family: var(--font-urdu); line-height: 2; }
+
+  /* Focus ring: 3 wide ink-blue with a 2 gap (DESIGN 12) */
+  :focus-visible {
+    outline: 3px solid var(--color-ink-blue);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Primary gradient fill. Use for filled primary and selected states only. */
+@utility bg-primary-gradient {
+  background-color: var(--color-primary-end);
+  background-image: linear-gradient(135deg, var(--color-primary-start), var(--color-primary-end));
+}
+/* Pressed: solid dark end of the gradient */
+@utility bg-primary-pressed {
+  background-image: none;
+  background-color: var(--color-primary-start);
+}
+
+/* Fixed-width digits for times, tokens and the queue (DESIGN 3.4) */
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+/* Times, phones and tokens stay LTR inside Urdu (DESIGN 12.1) */
+@utility ltr-island {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
